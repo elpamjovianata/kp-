@@ -1,0 +1,2 @@
+# Bila folder proyek diletakkan di htdocs (XAMPP), hanya folder public/ yang boleh diakses.
+Options -Indexes
