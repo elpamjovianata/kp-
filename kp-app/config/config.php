@@ -1,13 +1,31 @@
 <?php
-declare(strict_types=1);
-
-// Nilai bawaan cocok untuk XAMPP/Laragon. Bisa ditimpa lewat environment variable.
+/**
+ * Konfigurasi aplikasi Sistem KP.
+ * Nilai database dapat diubah langsung di sini, atau lewat variabel lingkungan KP_DB_*.
+ */
 return [
+    'app_name' => 'Sistem Kerja Praktik',
+
     'db' => [
-        'dsn'      => getenv('KP_DB_DSN') ?: 'mysql:host=127.0.0.1;port=3306;dbname=kp_app;charset=utf8mb4',
-        'user'     => getenv('KP_DB_USER') ?: 'root',
-        'password' => getenv('KP_DB_PASS') ?: '',
+        'driver'      => getenv('KP_DB_DRIVER') ?: 'mysql',   // mysql | sqlite (sqlite hanya untuk uji)
+        'host'        => getenv('KP_DB_HOST') ?: '127.0.0.1',
+        'port'        => getenv('KP_DB_PORT') ?: '3306',
+        'name'        => getenv('KP_DB_NAME') ?: 'db_kp',
+        'user'        => getenv('KP_DB_USER') ?: 'root',
+        'pass'        => getenv('KP_DB_PASS') ?: '',
+        'sqlite_path' => getenv('KP_DB_SQLITE') ?: __DIR__ . '/../database/kp.sqlite',
     ],
-    'timezone'     => 'Asia/Jakarta',
-    'idle_timeout' => 1800, // detik tanpa aktivitas sebelum sesi berakhir
+
+    // Aturan bisnis dari spesifikasi
+    'min_bimbingan'       => 4,    // minimal bimbingan sebelum boleh sidang
+    'nilai_lulus_di_atas' => 56,   // lulus jika nilai akhir lebih dari angka ini
+
+    // Bobot nilai akhir: rata-rata nilai tiga dosen (sidang) dan nilai praktik lapangan.
+    // Jumlah bobot harus 1. Ubah di sini bila rumus resmi berbeda.
+    'bobot' => [
+        'sidang'  => 0.5,
+        'praktik' => 0.5,
+    ],
+
+    'timezone' => 'Asia/Jakarta',
 ];

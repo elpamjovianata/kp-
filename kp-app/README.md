@@ -1,168 +1,76 @@
-# Aplikasi Web Kerja Praktik
+# Sistem Kerja Praktik (KP)
 
-PHP native (modular), MariaDB/MySQL lewat PDO. Disusun dari Use Case, Class Diagram,
-Sequence Diagram, dan spesifikasi pada `spesifikasi_sq_class.pdf`.
+Aplikasi web CRUD Kerja Praktik: PHP native modular (MVC ringan), MySQL/MariaDB, PDO dengan prepared statements, login berbasis peran (Mahasiswa, Dosen, Koordinator).
 
-## 1. Menjalankan secara lokal
+## Menjalankan
 
-Kebutuhan: PHP 8.1 atau lebih baru (ekstensi `pdo_mysql`, `mbstring`) dan
-MariaDB 10.4+ atau MySQL 8.0.16+. XAMPP atau Laragon versi baru sudah memenuhi.
+Kebutuhan: PHP 8.1+ (ekstensi `pdo_mysql`, `mbstring`), MySQL atau MariaDB.
 
-**Impor database** (menjalankan ulang akan mengosongkan lalu mengisi ulang data):
+1. **Buat database.** Impor `database/schema.sql`, lalu `database/seed.sql` (data contoh), lewat phpMyAdmin atau:
+   ```
+   mysql -u root -p < database/schema.sql
+   mysql -u root -p < database/seed.sql
+   ```
+2. **Atur koneksi** di `config/config.php` (host, nama database `db_kp`, user, password). Bisa juga lewat variabel lingkungan `KP_DB_HOST`, `KP_DB_NAME`, `KP_DB_USER`, `KP_DB_PASS`.
+3. **Jalankan.** Arahkan document root server ke folder `public/`.
+   - XAMPP/Laragon: letakkan folder ini di `htdocs`/`www`, buka `http://localhost/kp-app/public/`.
+   - Server bawaan PHP: `php -S localhost:8000 -t public`, lalu buka `http://localhost:8000`.
 
-    mysql -u root -p < database/schema.sql
+## Akun contoh
 
-Atau lewat phpMyAdmin: tab **Import**, pilih `database/schema.sql`, jalankan.
-
-**Konfigurasi.** Bawaan: host `127.0.0.1:3306`, database `kp_app`, user `root`, password kosong.
-Ubah di `config/config.php` bila berbeda (atau set env `KP_DB_DSN`, `KP_DB_USER`, `KP_DB_PASS`).
-
-**Jalankan** dengan salah satu cara:
-
-- Server bawaan PHP, dari folder `kp-app`: `php -S localhost:8000 -t public`, buka <http://localhost:8000>.
-- XAMPP/Laragon: salin folder `kp-app` ke `htdocs` / `www`, buka <http://localhost/kp-app/>.
-
-Di server sungguhan, arahkan document root ke folder `public/`. Berkas `.htaccess` di
-`app/`, `config/`, `database/` hanya berlaku pada Apache dengan `AllowOverride` aktif.
-
-## 2. Akun uji
-
-Password semua akun: **`password123`** (ganti sebelum dipakai di luar uji coba).
-
-| Username | Peran | Kondisi data awal |
+| Peran | Username | Password |
 |---|---|---|
-| `andi` | Mahasiswa | Belum mengajukan KP |
-| `bunga` | Mahasiswa | Pengajuan menunggu Dosen PA |
-| `gita` | Mahasiswa | Pengajuan ditolak |
-| `citra` | Mahasiswa | Disetujui, 3 bimbingan selesai + 1 terjadwal |
-| `dimas` | Mahasiswa | 4 bimbingan, sidang terdaftar (belum dinilai) |
-| `eka` | Mahasiswa | Lulus (82,50), belum direkap |
-| `fajar` | Mahasiswa | Tidak lulus (56,00), belum direkap |
-| `dosenpa`, `dosenpa2` | Dosen PA | `dosenpa` memegang sebagian besar pengajuan |
-| `pembimbing`, `pembimbing2` | Dosen Pembimbing | `pembimbing` membimbing Citra dan Dimas |
-| `penguji`, `penguji2` | Dosen Penguji | `penguji` menguji semua sidang awal |
-| `koordinator` | Koordinator | Rekap nilai |
+| Koordinator | `koordinator` | `koordinator123` |
+| Dosen (PA) | `198503122010012001` | sama dengan username |
+| Dosen (pembimbing) | `198107242008011002` | sama dengan username |
+| Dosen (pembimbing) | `199002152015022001` | sama dengan username |
+| Dosen (penguji) | `197911302006041003` | sama dengan username |
+| Mahasiswa, belum mengajukan | `2025081001` | sama dengan username |
+| Mahasiswa, siap daftar sidang (4 bimbingan selesai) | `2025081002` | sama dengan username |
+| Mahasiswa, sidang berlangsung (2 dari 3 nilai masuk) | `2025081003` | sama dengan username |
 
-## 3. Pemetaan diagram ke kode
+Ganti semua password sebelum dipakai sungguhan (menu Ubah password, atau Reset password oleh koordinator).
 
-### Struktur folder
+## Alur dan aturan
 
-    public/index.php      front controller: tabel rute, cek sesi, hak akses, CSRF, penanganan error
-    public/assets/        CSS dan satu skrip konfirmasi
-    app/core/             Database, Session, Auth, Csrf, Validator, View, exception, helper
-    app/models/           class dari diagram + Pengguna dan Notifikasi
-    app/controllers/      penghubung form dan model
-    app/views/            tampilan HTML
-    config/               konfigurasi
-    database/schema.sql   DDL + data awal
+1. **Koordinator mendaftarkan NIM** (Data mahasiswa) beserta dosen pembimbing dan Dosen PA. Akun dibuat otomatis (username dan password awal = NIM). Saat mahasiswa masuk dengan NIM, ia sudah terhubung ke pembimbing dan PA-nya; tidak ada pilihan dosen di sisi mahasiswa.
+2. **Pengajuan KP.** Mahasiswa mengajukan, Dosen PA memeriksa: Setujui (ACC) atau Tolak (catatan wajib). Jika ditolak, mahasiswa memperbaiki lalu mengajukan ulang (tersimpan sebagai pengajuan baru).
+3. **Bimbingan.** Terbuka setelah pengajuan disetujui. Mahasiswa mengajukan, dosen pembimbing mengonfirmasi lalu mencatat hasil (status Selesai). Hanya bimbingan Selesai yang dihitung.
+4. **Sidang.** Syarat minimal 4 bimbingan selesai. Mahasiswa mendaftar, koordinator menjadwalkan (penguji, tanggal, ruang) lalu memulai sidang.
+5. **Nilai.** Saat sidang berlangsung, Dosen PA, Pembimbing, dan Penguji masing-masing menginput nilai (0 sampai 100). Setelah ketiganya masuk, status menjadi Menunggu Koordinator dan mahasiswa melihat pesan "Koordinator sedang memproses dengan pihak yang terlibat dalam penilaian sidang Kerja Praktik Anda".
+6. **Rekap.** Koordinator menginput nilai praktik lapangan (eksternal), menghitung, lalu menyimpan. Sistem menetapkan Lulus bila nilai akhir lebih dari 56. Rekap dapat dibatalkan dan diunduh sebagai CSV.
 
-### Use case
+Rumus nilai akhir (`config/config.php`, bagian `bobot`): rata-rata tiga nilai dosen × 0,5 + nilai praktik lapangan × 0,5. Ubah bobot bila rumus resmi berbeda.
 
-| Use case | Aktor | Rute (`?page=`) | Method model utama |
-|---|---|---|---|
-| Pengajuan KP, alur 1–4 | Mahasiswa | `pengajuan`, `pengajuan.simpan` | `Mahasiswa::ajukanKP` → `PengajuanKP::simpanPengajuan` |
-| Pengajuan KP, alur 5–7 dan 6a | Dosen PA | `pengajuan.detail`, `pengajuan.putuskan` | `DosenPA::periksaPengajuan`, `setujuiPengajuan`, `tolakPengajuan` → `ubahStatus` |
-| Pengajuan KP, 6b–6c | Mahasiswa | `pengajuan` (form terisi data lama) | `Mahasiswa::ajukanUlangKP` |
-| Bimbingan, alur 1–2 | Mahasiswa | `bimbingan`, `bimbingan.simpan` | `Mahasiswa::ajukanBimbingan` |
-| Bimbingan, alur 3–6 | Dosen Pembimbing | `bimbingan.konfirmasi`, `bimbingan.catat` | `lakukanBimbingan`, `catatBimbingan` → `simpanBimbingan` |
-| Bimbingan, 7a–8 | Sistem | halaman Bimbingan | `Bimbingan::hitungJumlahBimbingan` |
-| Sidang KP, alur 1–3 | Mahasiswa | `sidang`, `sidang.simpan` | `Mahasiswa::daftarSidang` → `SidangKP::daftarSidang` |
-| Sidang KP, alur 4–7 | Dosen Penguji | `sidang.laksanakan`, `sidang.nilai` | `lakukanPenilaian` → `laksanakanSidang`, `inputNilai` |
-| Sidang KP, 8a–8b | Sistem | – | `NilaiKP::tentukanKelulusan` |
-| Nilai KP, 2a | Mahasiswa | `nilai` | `Mahasiswa::lihatNilai` |
-| Nilai KP, alur 5–6 dan 6a | Koordinator | `nilai` (cari, filter, paginasi 10 baris) | `Koordinator::lihatNilai`, `nilaiBelumLengkap` |
-| Nilai KP, alur 7–8 | Koordinator | `rekap`, `rekap.simpan` | `Koordinator::rekapNilai` → `buatRekap`, `simpanRekap` |
+## Keselarasan dengan diagram
 
-### Class diagram ke tabel
+| Class diagram | Implementasi |
+|---|---|
+| Mahasiswa | `src/Models/Mahasiswa.php`, tabel `mahasiswa` |
+| DosenPA, DosenPembimbing, DosenPenguji | `src/Models/Dosen.php`, satu tabel `dosen`; peran ditentukan relasi (`mahasiswa.nip_pa`, `mahasiswa.nip_pembimbing`, `sidang.nip_penguji`) |
+| Koordinator | `Koordinator.php`, tabel `koordinator` |
+| PengajuanKP: `simpanPengajuan`, `ubahStatus`, `setujuiPengajuan`, `tolakPengajuan` | `PengajuanKP.php` |
+| Bimbingan: `simpanBimbingan`, `hitungJumlahBimbingan` | `Bimbingan.php` |
+| SidangKP: `daftarSidang`, `laksanakanSidang` | `Sidang.php` |
+| NilaiKP: `inputNilai`, `tentukanKelulusan` | `NilaiSidang.php` |
+| RekapNilai: `buatRekap`, `simpanRekap` | `RekapNilai.php` |
 
-Semua atribut dan method pada diagram bertanda `+`, sehingga dibuat `public`. Nama method
-sama persis. Atribut camelCase menjadi kolom snake_case. `int` → `INT`, `float` →
-`DECIMAL(5,2)`, `date` → `DATE` (`DateTimeImmutable` di PHP), `string` → `VARCHAR`/`TEXT`.
+Penyesuaian dari class diagram awal, sesuai revisi: tabel `pengguna` untuk login, tabel `notifikasi`, `nim` dan `nip` sebagai kunci utama (menggantikan `idMahasiswa` dan sejenisnya), dan `nilai_sidang` menampung tiga nilai per sidang (unik per sidang dan peran).
 
-| Class | Tabel | Kunci relasi |
-|---|---|---|
-| Mahasiswa, DosenPA, DosenPembimbing, DosenPenguji, Koordinator | `mahasiswa`, `dosen_pa`, `dosen_pembimbing`, `dosen_penguji`, `koordinator` | `id_pengguna` (unik) |
-| PengajuanKP | `pengajuan_kp` | `id_mahasiswa`, `id_dosen_pa` (1—0..*) |
-| Bimbingan | `bimbingan` | `id_mahasiswa`, `id_dosen_pembimbing` (1—0..*) |
-| SidangKP | `sidang_kp` | `id_mahasiswa`, `id_dosen_penguji` (1—0..*) |
-| NilaiKP | `nilai_kp` | `id_sidang` unik, `ON DELETE CASCADE` (komposisi) |
-| RekapNilai | `rekap_nilai` | `id_koordinator`; `nilai_kp.id_rekap` `ON DELETE SET NULL` (agregasi) |
+## Struktur
 
-### Tambahan di luar diagram
+```
+config/config.php        konfigurasi database dan aturan bisnis
+database/schema.sql      skema (10 tabel, InnoDB, utf8mb4)
+database/seed.sql        data contoh
+public/index.php         front controller (index.php?r=controller/aksi)
+public/assets/app.css    gaya
+src/Core/                Database (PDO), Auth, Controller, helpers
+src/Models/              model per kelas diagram
+src/Controllers/         satu controller per use case dan data master
+src/Views/               tampilan
+```
 
-Diagram tidak memuat hal berikut; sebutkan bila laporan Anda menuntut keselarasan ketat.
+## Keamanan
 
-- Class/tabel `Pengguna` (akun, hash password, peran, status aktif) untuk login.
-- Class/tabel `Notifikasi` untuk pesan "mengirim notifikasi" pada sequence diagram.
-- Atribut kunci asing (`idMahasiswa`, `idDosenPA`, dst.) sebagai wujud asosiasi.
-- Method pelengkap untuk ubah/hapus (CRUD), pencarian data, dan validasi.
-
-### Sequence diagram
-
-Pemetaan lifeline: *Sistem Web KP* = router → controller → model; *Database* = PDO.
-
-**Login** (tidak ada pada PDF, mengikuti permintaan):
-form `login` → `AuthController::login` (cek CSRF) → `Auth::attempt` →
-`Pengguna::cariUsername` → `password_verify` → `session_regenerate_id(true)` → Beranda.
-Gagal: pesan umum "Username atau password salah." (HTTP 422); 5 kali gagal, jeda 60 detik.
-
-**Setiap permintaan:** sesi (batas diam 30 menit) → akun dibaca ulang → rute dikenal (404) →
-metode HTTP (405) → sudah login (alihkan ke login) → peran sesuai (403) → CSRF untuk POST
-(419) → kepemilikan data di model (404) → transaksi → pesan flash → redirect.
-
-**Logout:** POST ber-CSRF → data sesi dikosongkan, cookie dihapus, sesi dihancurkan.
-
-## 4. Aturan bisnis dan asumsi
-
-Dari spesifikasi:
-
-- Bimbingan hanya setelah pengajuan disetujui.
-- Sidang hanya setelah minimal 4 bimbingan **berstatus Selesai**.
-- Lulus bila nilai **lebih dari 56**; 56 atau kurang tidak lulus.
-- Pengajuan yang ditolak harus diperbaiki dan diajukan ulang.
-
-Keputusan tambahan (tidak diatur spesifikasi, silakan sesuaikan):
-
-- Mahasiswa memilih sendiri Dosen PA, Pembimbing, dan Penguji dari daftar.
-- Pengajuan, permintaan bimbingan, dan pendaftaran sidang hanya bisa diubah/dibatalkan sebelum diproses dosen.
-- Catatan penolakan wajib, 10–1000 karakter.
-- Tanggal usulan: hari ini sampai satu tahun ke depan.
-- Hasil bimbingan dan pelaksanaan sidang baru bisa dicatat pada atau setelah tanggalnya.
-- Yang tidak lulus boleh mendaftar sidang lagi; yang sudah lulus tidak.
-- Nilai yang sudah direkap terkunci sampai rekapnya dihapus Koordinator.
-- Rekap hanya mencakup nilai yang belum pernah direkap.
-- Data pengguna (mahasiswa, dosen) diisi lewat database; tidak ada aktor admin pada use case.
-- Satu akun memiliki satu peran.
-
-## 5. Cara menguji alur utama
-
-Impor ulang `schema.sql` agar mulai dari data awal. Urutan di bawah berkesinambungan.
-
-| No | Langkah | Hasil yang diharapkan |
-|---|---|---|
-| 1 | Login `andi` dengan password salah | Pesan "Username atau password salah." |
-| 2 | Login `andi`, Pengajuan KP, isi judul 3 karakter, kirim | Pesan validasi pada field, data tidak tersimpan |
-| 3 | Isi dengan benar, pilih Dr. Ratna Dewi | Status Menunggu |
-| 4 | Login `dosenpa`, periksa pengajuan Andi, Tolak dengan catatan | Status Ditolak |
-| 5 | Login `andi`, perbaiki lalu Ajukan ulang | Pengajuan baru Menunggu; yang lama tetap di riwayat |
-| 6 | Login `dosenpa`, Setujui | Status Disetujui |
-| 7 | Login `citra`, buka Sidang KP | Ditolak sistem: baru 3 dari 4 bimbingan |
-| 8 | Login `pembimbing`, buka bimbingan Citra "Terjadwal", simpan hasil | Jumlah selesai menjadi 4 |
-| 9 | Login `citra`, daftar sidang (tanggal hari ini, Dr. Agus) | Status Terdaftar |
-| 10 | Login `penguji`, buka sidang Citra, Tandai dilaksanakan, isi 56 | Tidak Lulus |
-| 11 | Ubah nilai menjadi 56,01 | Lulus |
-| 12 | Login `koordinator`, Nilai KP, filter Belum dinilai | Sidang Dimas tampil |
-| 13 | Rekap Nilai, centang persetujuan, Simpan rekap | Rekap tersimpan; nilai terkunci bagi penguji |
-| 14 | Hapus rekap | Nilai tetap ada dan bisa diubah lagi |
-| 15 | Login `andi`, buka `index.php?page=rekap` | Halaman 403 |
-| 16 | Klik Keluar, lalu buka `index.php?page=dashboard` | Diarahkan ke login |
-
-Alur ajukan bimbingan: login `citra` (sebelum langkah 9), ajukan jadwal, lalu `pembimbing`
-mengonfirmasi, kemudian mencatat hasil setelah tanggalnya tiba.
-
-## 6. Batasan
-
-- Jeda percobaan login disimpan di sesi, jadi bisa dilewati dengan sesi baru. Untuk produksi, catat percobaan di database atau batasi di web server.
-- Belum ada ganti password dan pengelolaan akun.
-- Font IBM Plex dimuat dari Google Fonts; tanpa internet dipakai font sistem.
-- Gunakan HTTPS di server sungguhan agar cookie sesi bertanda `Secure`.
+Prepared statements di semua query, password di-hash (`password_hash`), token CSRF pada setiap aksi POST, `session_regenerate_id` saat login, penguncian 60 detik setelah 5 kali gagal masuk, keluaran selalu di-escape, pengecekan peran dan kepemilikan data di setiap aksi, aksi ubah data hanya lewat POST.
