@@ -1,137 +1,130 @@
-# 🎓 Sistem Informasi Kerja Praktik (KP)
+# Sistem Informasi Kerja Praktik (KP)
 
-Aplikasi Web Kerja Praktik (KP) merupakan sistem informasi berbasis web yang dirancang untuk mengelola seluruh proses Kerja Praktik mahasiswa, mulai dari pengajuan judul, persetujuan Dosen PA, bimbingan, pendaftaran sidang, penilaian, hingga rekapitulasi nilai oleh Koordinator.
+Aplikasi web untuk mengelola proses **Kerja Praktik (KP)** mahasiswa, mulai dari pengajuan judul, bimbingan, pendaftaran sidang, penilaian, hingga rekapitulasi nilai akhir.
 
-Aplikasi ini dikembangkan menggunakan **PHP Native dengan struktur modular**, serta **MySQL/MariaDB** sebagai sistem manajemen basis data. Perancangan sistem mengacu pada Use Case Diagram, Class Diagram, Sequence Diagram, dan dokumen spesifikasi `spesifikasi_sq_class.pdf`.
+Aplikasi dikembangkan menggunakan **PHP Native dengan pendekatan MVC sederhana**, database MySQL/MariaDB, serta PDO dengan prepared statements.
 
----
+## Teknologi yang Digunakan
 
-## 📌 Daftar Isi
+- **Backend:** PHP Native (PHP 8.1+)
+- **Database:** MySQL / MariaDB
+- **Database Connection:** PDO
+- **Frontend:** HTML, CSS, JavaScript
+- **Arsitektur:** Modular PHP (Lightweight MVC)
+- **Keamanan:** Password Hashing, CSRF Protection, Session Management
 
-1. [Fitur Aplikasi](#-fitur-aplikasi)
-2. [Teknologi yang Digunakan](#-teknologi-yang-digunakan)
-3. [Persyaratan Sistem](#-persyaratan-sistem)
-4. [Struktur Folder](#-struktur-folder)
-5. [Instalasi dan Konfigurasi](#-instalasi-dan-konfigurasi)
-6. [Akun Pengujian](#-akun-pengujian)
-7. [Arsitektur dan Pemetaan Diagram](#-arsitektur-dan-pemetaan-diagram)
-8. [Aturan Bisnis](#-aturan-bisnis)
-9. [Skenario Pengujian](#-skenario-pengujian)
-10. [Keamanan Sistem](#-keamanan-sistem)
-11. [Batasan Aplikasi](#-batasan-aplikasi)
+## Fitur Utama
 
----
+### 1. Autentikasi dan Hak Akses
+- Login berdasarkan peran pengguna.
+- Terdapat tiga peran: Mahasiswa, Dosen, dan Koordinator.
+- Pengelolaan sesi dan pembatasan akses berdasarkan peran.
+- Fitur ubah dan reset password.
 
-## ✨ Fitur Aplikasi
+### 2. Pengelolaan Data Mahasiswa
+- Koordinator mendaftarkan data mahasiswa.
+- Akun mahasiswa dibuat secara otomatis berdasarkan NIM.
+- Penentuan Dosen PA dan Dosen Pembimbing dilakukan oleh koordinator.
 
-Aplikasi memiliki beberapa fitur utama berdasarkan hak akses masing-masing pengguna.
+### 3. Pengajuan Kerja Praktik
+- Mahasiswa mengajukan judul dan informasi KP.
+- Dosen PA dapat menyetujui (ACC) atau menolak pengajuan.
+- Penolakan wajib disertai catatan.
+- Mahasiswa dapat mengajukan kembali setelah melakukan perbaikan.
 
-| Fitur | Deskripsi |
-|---|---|
-| 🔐 Login & Logout | Autentikasi pengguna berdasarkan username dan password. |
-| 📝 Pengajuan KP | Mahasiswa mengajukan judul Kerja Praktik kepada Dosen PA. |
-| ✅ Persetujuan KP | Dosen PA dapat menyetujui atau menolak pengajuan. |
-| 🔄 Pengajuan Ulang | Mahasiswa dapat memperbaiki dan mengajukan ulang judul yang ditolak. |
-| 📅 Bimbingan KP | Mahasiswa mengajukan jadwal dan Dosen Pembimbing mencatat hasil bimbingan. |
-| 🎓 Pendaftaran Sidang | Mahasiswa mendaftar sidang setelah memenuhi persyaratan bimbingan. |
-| 📊 Penilaian Sidang | Dosen Penguji melaksanakan sidang dan memasukkan nilai. |
-| 🏆 Status Kelulusan | Sistem menentukan status kelulusan berdasarkan nilai sidang. |
-| 📑 Rekapitulasi Nilai | Koordinator melihat, memfilter, dan merekap nilai mahasiswa. |
+### 4. Bimbingan KP
+- Mahasiswa mengajukan bimbingan kepada dosen pembimbing.
+- Dosen pembimbing mengonfirmasi dan mencatat hasil bimbingan.
+- Hanya bimbingan dengan status **Selesai** yang dihitung.
+- Minimal empat kali bimbingan selesai untuk mendaftar sidang.
 
-### 👥 Hak Akses Pengguna
+### 5. Pendaftaran dan Pelaksanaan Sidang
+- Mahasiswa mendaftar sidang setelah memenuhi persyaratan.
+- Koordinator menentukan dosen penguji, tanggal, dan ruang sidang.
+- Koordinator mengatur pelaksanaan sidang.
 
-- **Mahasiswa:** Mengajukan KP, mengelola jadwal bimbingan, mendaftar sidang, dan melihat hasil penilaian.
-- **Dosen PA:** Memeriksa, menyetujui, dan menolak pengajuan KP.
-- **Dosen Pembimbing:** Mengonfirmasi jadwal dan mencatat hasil bimbingan.
-- **Dosen Penguji:** Melaksanakan sidang dan memberikan penilaian.
-- **Koordinator:** Melihat data nilai dan melakukan rekapitulasi nilai KP.
+### 6. Penilaian Sidang
+- Dosen PA, Dosen Pembimbing, dan Dosen Penguji menginput nilai.
+- Rentang nilai adalah 0–100.
+- Sistem menunggu hingga ketiga nilai dosen masuk.
+- Mahasiswa mendapatkan informasi status pemrosesan nilai.
 
----
+### 7. Rekapitulasi Nilai
+- Koordinator menginput nilai praktik lapangan dari pihak eksternal.
+- Sistem menghitung nilai akhir secara otomatis.
+- Sistem menentukan status kelulusan.
+- Koordinator dapat menyimpan atau membatalkan rekap.
+- Data rekapitulasi dapat diunduh dalam format CSV.
 
-## 🛠 Teknologi yang Digunakan
+## Alur Sistem
 
-| Teknologi | Kegunaan |
-|---|---|
-| PHP 8.1+ | Backend aplikasi |
-| MySQL / MariaDB | Database |
-| PDO | Koneksi dan pengelolaan database |
-| HTML5 | Struktur halaman |
-| CSS3 | Tampilan antarmuka |
-| JavaScript | Interaksi halaman |
-| IBM Plex | Tipografi antarmuka |
+1. **Pendaftaran Mahasiswa** — Koordinator mendaftarkan mahasiswa sekaligus menentukan Dosen PA dan Dosen Pembimbing.
+2. **Pengajuan KP** — Mahasiswa mengajukan KP untuk diperiksa oleh Dosen PA.
+3. **Persetujuan Pengajuan** — Dosen PA menyetujui atau menolak pengajuan. Jika ditolak, mahasiswa dapat mengajukan kembali.
+4. **Bimbingan KP** — Mahasiswa melakukan minimal empat kali bimbingan yang berstatus selesai.
+5. **Pendaftaran Sidang** — Mahasiswa mendaftar sidang setelah memenuhi persyaratan.
+6. **Penjadwalan Sidang** — Koordinator menentukan penguji, tanggal, dan ruang sidang.
+7. **Penilaian Sidang** — Dosen PA, Dosen Pembimbing, dan Dosen Penguji memasukkan nilai masing-masing.
+8. **Rekapitulasi** — Koordinator memasukkan nilai praktik lapangan dan menyimpan hasil perhitungan.
+9. **Penentuan Kelulusan** — Sistem menetapkan status Lulus atau Tidak Lulus.
 
----
+## Rumus Perhitungan Nilai
 
-## 💻 Persyaratan Sistem
-
-Sebelum menjalankan aplikasi, pastikan perangkat telah memenuhi kebutuhan berikut:
-
-- PHP versi 8.1 atau lebih baru.
-- Ekstensi PHP `pdo_mysql` dan `mbstring`.
-- MariaDB versi 10.4+ atau MySQL versi 8.0.16+.
-- Web server Apache atau PHP Built-in Server.
-- Browser modern seperti Google Chrome, Microsoft Edge, atau Firefox.
-
-**Rekomendasi:** XAMPP atau Laragon versi terbaru.
-
----
-
-## 📁 Struktur Folder
+Nilai akhir dihitung menggunakan rumus berikut:
 
 ```text
-kp-app/
-│
-├── app/
-│   ├── core/
-│   │   ├── Database.php
-│   │   ├── Session.php
-│   │   ├── Auth.php
-│   │   ├── Csrf.php
-│   │   ├── Validator.php
-│   │   └── View.php
-│   │
-│   ├── models/
-│   │   ├── Pengguna.php
-│   │   ├── Mahasiswa.php
-│   │   ├── DosenPA.php
-│   │   ├── DosenPembimbing.php
-│   │   ├── DosenPenguji.php
-│   │   ├── Koordinator.php
-│   │   ├── PengajuanKP.php
-│   │   ├── Bimbingan.php
-│   │   ├── SidangKP.php
-│   │   ├── NilaiKP.php
-│   │   ├── RekapNilai.php
-│   │   └── Notifikasi.php
-│   │
-│   ├── controllers/
-│   └── views/
-│
-├── config/
-│   └── config.php
-│
-├── database/
-│   └── schema.sql
-│
-├── public/
-│   ├── index.php
-│   └── assets/
-│       ├── css/
-│       └── js/
-│
-└── README.md
+Nilai Dosen = (Nilai PA + Nilai Pembimbing + Nilai Penguji) / 3
+
+Nilai Akhir = (Nilai Dosen × 50%) + (Nilai Praktik Lapangan × 50%)
 ```
 
----
+**Ketentuan kelulusan:**
 
-## 🚀 Instalasi dan Konfigurasi
+| Nilai Akhir | Status |
+|---|---|
+| > 56 | Lulus |
+| ≤ 56 | Tidak Lulus |
 
-Ikuti langkah-langkah berikut untuk menjalankan aplikasi secara lokal.
+Bobot penilaian dapat disesuaikan melalui `config/config.php` apabila terdapat ketentuan resmi yang berbeda.
+
+## Akun Demo
+
+Berikut akun yang dapat digunakan untuk mencoba aplikasi.
+
+| Peran | Username | Password |
+|---|---|---|
+| Koordinator | `koordinator` | `koordinator123` |
+| Dosen PA | `198503122010012001` | Sama dengan username |
+| Dosen Pembimbing | `198107242008011002` | Sama dengan username |
+| Dosen Pembimbing | `199002152015022001` | Sama dengan username |
+| Dosen Penguji | `197911302006041003` | Sama dengan username |
+| Mahasiswa | `2025081001` | Sama dengan username |
+| Mahasiswa | `2025081002` | Sama dengan username |
+| Mahasiswa | `2025081003` | Sama dengan username |
+
+**Keterangan akun mahasiswa:**
+- `2025081001` — Belum mengajukan KP.
+- `2025081002` — Siap mendaftar sidang (4 bimbingan selesai).
+- `2025081003` — Sidang berlangsung (2 dari 3 nilai dosen sudah masuk).
+
+> **Catatan:** Akun di atas merupakan akun demonstrasi. Ganti seluruh password sebelum aplikasi digunakan di lingkungan produksi.
+
+## Instalasi dan Konfigurasi
+
+### Persyaratan Sistem
+
+Pastikan perangkat sudah memiliki:
+
+- PHP 8.1 atau lebih baru.
+- MySQL 8.0+ atau MariaDB 10.4+.
+- Ekstensi PHP `pdo_mysql`.
+- Ekstensi PHP `mbstring`.
+- Web server seperti Apache (XAMPP/Laragon) atau PHP Development Server.
 
 ### 1. Clone Repository
 
 ```bash
-git clone https://github.com/USERNAME/kp-app.git
+git clone <URL-REPOSITORY>
 ```
 
 Masuk ke direktori proyek:
@@ -140,328 +133,149 @@ Masuk ke direktori proyek:
 cd kp-app
 ```
 
-> Ganti `USERNAME/kp-app` dengan alamat repository GitHub yang sebenarnya.
-
 ### 2. Buat Database
 
-Pastikan MySQL atau MariaDB sudah berjalan.
+Buat database dengan mengimpor file SQL berikut secara berurutan:
 
-Impor database menggunakan terminal:
+1. `database/schema.sql`
+2. `database/seed.sql`
+
+Bisa melalui phpMyAdmin atau menggunakan terminal:
 
 ```bash
 mysql -u root -p < database/schema.sql
+mysql -u root -p < database/seed.sql
 ```
-
-Atau melalui phpMyAdmin:
-
-1. Buka `http://localhost/phpmyadmin`.
-2. Pilih menu **Import**.
-3. Pilih file `database/schema.sql`.
-4. Klik **Import** atau **Go**.
-5. Pastikan database `kp_app` berhasil dibuat.
-
-> ⚠️ Perhatian: Menjalankan ulang `schema.sql` akan mengosongkan dan mengisi ulang data awal database.
 
 ### 3. Konfigurasi Database
 
-Konfigurasi default aplikasi:
-
-| Konfigurasi | Nilai |
-|---|---|
-| Host | 127.0.0.1 |
-| Port | 3306 |
-| Database | kp_app |
-| Username | root |
-| Password | Kosong |
-
-Jika konfigurasi database berbeda, ubah file:
+Buka file:
 
 ```text
 config/config.php
 ```
 
-Alternatifnya, gunakan environment variable:
+Sesuaikan konfigurasi database:
+
+```php
+'host' => '127.0.0.1',
+'name' => 'db_kp',
+'user' => 'root',
+'pass' => '',
+```
+
+Konfigurasi juga dapat menggunakan environment variables:
 
 ```text
-KP_DB_DSN
+KP_DB_HOST
+KP_DB_NAME
 KP_DB_USER
 KP_DB_PASS
 ```
 
 ### 4. Jalankan Aplikasi
 
-**Opsi A – PHP Built-in Server**
+**Menggunakan XAMPP / Laragon**
 
-Jalankan perintah berikut dari direktori utama proyek:
+Letakkan folder proyek di direktori `htdocs` atau `www`, kemudian akses:
+
+```text
+http://localhost/kp-app/public/
+```
+
+**Menggunakan PHP Development Server**
+
+Jalankan perintah:
 
 ```bash
 php -S localhost:8000 -t public
 ```
 
-Buka browser:
+Kemudian buka:
 
 ```text
 http://localhost:8000
 ```
 
-**Opsi B – XAMPP / Laragon**
-
-1. Salin folder proyek ke direktori `htdocs` (XAMPP) atau `www` (Laragon).
-2. Aktifkan Apache dan MySQL.
-3. Buka browser.
+## Struktur Direktori
 
 ```text
-http://localhost/kp-app/
+kp-app/
+│
+├── config/
+│   └── config.php
+│
+├── database/
+│   ├── schema.sql
+│   └── seed.sql
+│
+├── public/
+│   ├── assets/
+│   │   └── app.css
+│   └── index.php
+│
+└── src/
+    ├── Core/
+    │   ├── Database.php
+    │   ├── Auth.php
+    │   ├── Controller.php
+    │   └── helpers.php
+    │
+    ├── Models/
+    │   ├── Mahasiswa.php
+    │   ├── Dosen.php
+    │   ├── Koordinator.php
+    │   ├── PengajuanKP.php
+    │   ├── Bimbingan.php
+    │   ├── Sidang.php
+    │   ├── NilaiSidang.php
+    │   └── RekapNilai.php
+    │
+    ├── Controllers/
+    │
+    └── Views/
 ```
 
-> Untuk deployment, arahkan Document Root web server ke folder `public/`.
+## Keselarasan dengan Class Diagram
 
----
+Implementasi aplikasi disesuaikan dengan class diagram dan kebutuhan sistem.
 
-## 🔑 Akun Pengujian
-
-Berikut akun yang telah disediakan untuk mencoba setiap hak akses aplikasi.
-
-**Password seluruh akun:**
-
-```text
-password123
-```
-
-### Mahasiswa
-
-| Username | Kondisi Data Awal |
+| Class Diagram | Implementasi |
 |---|---|
-| `andi` | Belum mengajukan KP |
-| `bunga` | Pengajuan menunggu Dosen PA |
-| `gita` | Pengajuan ditolak |
-| `citra` | Disetujui, 3 bimbingan selesai + 1 terjadwal |
-| `dimas` | 4 bimbingan, sidang terdaftar (belum dinilai) |
-| `eka` | Lulus (82,50), belum direkap |
-| `fajar` | Tidak lulus (56,00), belum direkap |
+| Mahasiswa | `Mahasiswa.php` |
+| DosenPA | `Dosen.php` |
+| DosenPembimbing | `Dosen.php` |
+| DosenPenguji | `Dosen.php` |
+| Koordinator | `Koordinator.php` |
+| PengajuanKP | `PengajuanKP.php` |
+| Bimbingan | `Bimbingan.php` |
+| SidangKP | `Sidang.php` |
+| NilaiKP | `NilaiSidang.php` |
+| RekapNilai | `RekapNilai.php` |
 
-### Dosen dan Koordinator
+**Penyesuaian implementasi:**
+- Menggunakan tabel `pengguna` untuk autentikasi.
+- Menggunakan tabel `notifikasi` untuk informasi kepada pengguna.
+- NIM dan NIP digunakan sebagai identitas utama mahasiswa dan dosen.
+- Dosen PA, Pembimbing, dan Penguji menggunakan satu tabel `dosen`, dengan penentuan peran berdasarkan relasi.
+- Tabel `nilai_sidang` menyimpan tiga jenis nilai dosen untuk setiap sidang, dengan kombinasi sidang dan peran sebagai identitas unik.
 
-| Username | Peran | Keterangan |
-|---|---|---|
-| `dosenpa` | Dosen PA | Memegang sebagian besar pengajuan |
-| `dosenpa2` | Dosen PA | Dosen PA tambahan |
-| `pembimbing` | Dosen Pembimbing | Membimbing Citra dan Dimas |
-| `pembimbing2` | Dosen Pembimbing | Dosen Pembimbing tambahan |
-| `penguji` | Dosen Penguji | Menguji seluruh sidang awal |
-| `penguji2` | Dosen Penguji | Dosen Penguji tambahan |
-| `koordinator` | Koordinator | Mengelola rekapitulasi nilai |
+## Keamanan Aplikasi
 
-> ⚠️ Akun di atas hanya untuk keperluan pengujian. Ganti password sebelum aplikasi digunakan di lingkungan sebenarnya.
+Aplikasi menerapkan beberapa mekanisme keamanan untuk melindungi data dan membatasi akses pengguna.
 
----
+- **Prepared Statements:** Seluruh query database menggunakan PDO prepared statements untuk mengurangi risiko SQL Injection.
+- **Password Hashing:** Password disimpan menggunakan `password_hash()`.
+- **CSRF Protection:** Token CSRF diterapkan pada setiap aksi POST.
+- **Session Security:** Menggunakan `session_regenerate_id()` setelah login.
+- **Login Attempt Protection:** Akun dikunci selama 60 detik setelah lima kali gagal login.
+- **Output Escaping:** Keluaran data di-escape untuk mengurangi risiko Cross-Site Scripting (XSS).
+- **Role-Based Access Control:** Setiap aksi memeriksa hak akses berdasarkan peran pengguna.
+- **Data Ownership Validation:** Pengguna hanya dapat mengakses data sesuai kepemilikannya.
+- **POST Request Validation:** Seluruh aksi perubahan data hanya dapat dilakukan melalui metode POST.
 
-## 🏗 Arsitektur dan Pemetaan Diagram
-
-Pengembangan aplikasi mengacu pada beberapa diagram UML dan spesifikasi sistem.
-
-### 1. Use Case Diagram
-
-| Use Case | Aktor | Fitur |
-|---|---|---|
-| Pengajuan KP | Mahasiswa | Mengajukan dan mengajukan ulang judul KP |
-| Persetujuan KP | Dosen PA | Menyetujui atau menolak pengajuan |
-| Bimbingan KP | Mahasiswa, Dosen Pembimbing | Mengajukan jadwal dan mencatat bimbingan |
-| Sidang KP | Mahasiswa, Dosen Penguji | Mendaftar dan melaksanakan sidang |
-| Penilaian KP | Dosen Penguji | Memasukkan nilai sidang |
-| Melihat Nilai | Mahasiswa | Melihat nilai dan status kelulusan |
-| Rekapitulasi Nilai | Koordinator | Melihat dan merekap nilai mahasiswa |
-
-### 2. Class Diagram
-
-Setiap atribut dan method pada diagram yang memiliki visibilitas public (`+`) diimplementasikan sebagai atribut atau method public pada class terkait.
-
-Pemetaan class ke tabel database:
-
-| Class | Tabel Database |
-|---|---|
-| Mahasiswa | `mahasiswa` |
-| DosenPA | `dosen_pa` |
-| DosenPembimbing | `dosen_pembimbing` |
-| DosenPenguji | `dosen_penguji` |
-| Koordinator | `koordinator` |
-| PengajuanKP | `pengajuan_kp` |
-| Bimbingan | `bimbingan` |
-| SidangKP | `sidang_kp` |
-| NilaiKP | `nilai_kp` |
-| RekapNilai | `rekap_nilai` |
-
-Atribut camelCase pada class dipetakan menjadi snake_case pada database.
-
-### 3. Relasi Database
-
-| Relasi | Implementasi |
-|---|---|
-| Pengguna – Role | `id_pengguna` sebagai FK dan unik pada tabel role |
-| Mahasiswa – PengajuanKP | Foreign Key `id_mahasiswa` |
-| DosenPA – PengajuanKP | Foreign Key `id_dosen_pa` |
-| Mahasiswa – Bimbingan | Foreign Key `id_mahasiswa` |
-| DosenPembimbing – Bimbingan | Foreign Key `id_dosen_pembimbing` |
-| Mahasiswa – SidangKP | Foreign Key `id_mahasiswa` |
-| DosenPenguji – SidangKP | Foreign Key `id_dosen_penguji` |
-| SidangKP – NilaiKP | `id_sidang` unik dengan ON DELETE CASCADE |
-| Koordinator – RekapNilai | Foreign Key `id_koordinator` |
-| RekapNilai – NilaiKP | Foreign Key `id_rekap` dengan ON DELETE SET NULL |
-
-### 4. Sequence Diagram
-
-Pemetaan komponen pada sequence diagram:
-
-| Lifeline | Implementasi |
-|---|---|
-| Sistem Web KP | Router, Controller, Model |
-| Database | PDO |
-| Autentikasi | Auth, Session, Pengguna |
-| Validasi | Validator dan CSRF |
-
-**Alur autentikasi:**
-
-1. Pengguna mengisi form login.
-2. Sistem memvalidasi CSRF token.
-3. AuthController memanggil Auth untuk autentikasi.
-4. Pengguna dicari berdasarkan username.
-5. Password diverifikasi menggunakan `password_verify()`.
-6. Session ID diperbarui menggunakan `session_regenerate_id(true)`.
-7. Pengguna diarahkan ke halaman dashboard.
-
-Jika autentikasi gagal, sistem menampilkan pesan umum:
-
-```text
-Username atau password salah.
-```
-
-Setiap permintaan juga melalui pemeriksaan sesi, status akun, hak akses, metode HTTP, dan kepemilikan data.
-
-### 5. Penyesuaian di Luar Class Diagram
-
-Beberapa komponen tambahan dibuat untuk mendukung implementasi aplikasi:
-
-- `Pengguna`: mengelola akun, password hash, peran, dan status aktif.
-- `Notifikasi`: mendukung pengiriman notifikasi sesuai sequence diagram.
-- Foreign Key: merepresentasikan asosiasi antarclass.
-- Method tambahan: mendukung operasi CRUD, pencarian, dan validasi.
-- Class Core: menangani database, autentikasi, session, CSRF, dan tampilan.
-
-Komponen tambahan tersebut merupakan kebutuhan implementasi dan tidak mengubah konsep utama class diagram.
-
----
-
-## ⚙️ Aturan Bisnis
-
-### Aturan Berdasarkan Spesifikasi
-
-1. Mahasiswa hanya dapat melakukan bimbingan setelah pengajuan KP disetujui.
-2. Mahasiswa hanya dapat mendaftar sidang setelah menyelesaikan minimal **4 kali bimbingan**.
-3. Mahasiswa dinyatakan lulus apabila memperoleh nilai **lebih dari 56**.
-4. Nilai 56 atau kurang dinyatakan tidak lulus.
-5. Pengajuan yang ditolak harus diperbaiki sebelum diajukan kembali.
-
-### Aturan Tambahan Implementasi
-
-Beberapa keputusan teknis ditambahkan untuk melengkapi proses sistem:
-
-- Mahasiswa memilih sendiri Dosen PA, Dosen Pembimbing, dan Dosen Penguji dari daftar.
-- Pengajuan, permintaan bimbingan, dan pendaftaran sidang hanya dapat diubah atau dibatalkan sebelum diproses dosen.
-- Catatan penolakan wajib diisi dengan panjang 10–1000 karakter.
-- Tanggal usulan harus berada antara hari ini dan satu tahun ke depan.
-- Hasil bimbingan dan pelaksanaan sidang hanya dapat dicatat pada atau setelah tanggal yang ditentukan.
-- Mahasiswa yang tidak lulus dapat mendaftar sidang kembali.
-- Mahasiswa yang sudah lulus tidak dapat mendaftar sidang kembali.
-- Nilai yang sudah direkap terkunci sampai rekap tersebut dihapus oleh Koordinator.
-- Rekapitulasi hanya mencakup nilai yang belum pernah direkap.
-- Data mahasiswa dan dosen dikelola melalui database karena tidak terdapat aktor Admin dalam Use Case Diagram.
-- Satu akun hanya memiliki satu peran.
-
----
-
-## 🧪 Skenario Pengujian
-
-Untuk menguji keseluruhan alur aplikasi, gunakan data awal dari `schema.sql`.
-
-| No. | Pengujian | Hasil yang Diharapkan |
-|---|---|---|
-| 1 | Login Andi dengan password salah | Pesan kesalahan autentikasi |
-| 2 | Andi mengajukan judul 3 karakter | Validasi gagal, data tidak tersimpan |
-| 3 | Andi mengajukan judul dengan benar | Status Menunggu |
-| 4 | Dosen PA menolak pengajuan Andi | Status Ditolak |
-| 5 | Andi mengajukan ulang | Pengajuan baru berstatus Menunggu |
-| 6 | Dosen PA menyetujui pengajuan | Status Disetujui |
-| 7 | Citra membuka pendaftaran sidang | Ditolak karena baru 3 bimbingan selesai |
-| 8 | Pembimbing menyelesaikan bimbingan Citra | Total 4 bimbingan selesai |
-| 9 | Citra mendaftar sidang | Status Terdaftar |
-| 10 | Penguji memberi nilai 56 | Tidak Lulus |
-| 11 | Nilai diubah menjadi 56,01 | Lulus |
-| 12 | Koordinator memfilter nilai belum dinilai | Sidang Dimas tampil |
-| 13 | Koordinator menyimpan rekap | Rekap tersimpan dan nilai terkunci |
-| 14 | Koordinator menghapus rekap | Nilai tetap ada dan dapat diubah kembali |
-| 15 | Andi membuka halaman rekap | HTTP 403 Forbidden |
-| 16 | Pengguna logout lalu membuka dashboard | Dialihkan ke halaman login |
-
-### Pengujian Tambahan: Alur Bimbingan
-
-1. Login menggunakan akun `citra`.
-2. Ajukan jadwal bimbingan.
-3. Login menggunakan akun `pembimbing`.
-4. Konfirmasi jadwal bimbingan.
-5. Catat hasil bimbingan setelah tanggal pelaksanaan.
-6. Pastikan jumlah bimbingan selesai bertambah.
-
-**Catatan:** Pengujian dilakukan secara berkesinambungan. Jika ingin mengulang dari kondisi awal, impor kembali `database/schema.sql`.
-
----
-
-## 🔒 Keamanan Sistem
-
-Aplikasi menerapkan beberapa mekanisme keamanan:
-
-- **Password Hashing:** Password disimpan menggunakan mekanisme hashing PHP.
-- **Prepared Statements:** Seluruh query database menggunakan PDO prepared statements.
-- **CSRF Protection:** Setiap permintaan POST memerlukan token CSRF.
-- **Session Management:** Session diperbarui setelah login berhasil.
-- **Session Timeout:** Sesi berakhir setelah 30 menit tidak aktif.
-- **Role-Based Access Control:** Hak akses dibatasi berdasarkan peran pengguna.
-- **Ownership Validation:** Pengguna hanya dapat mengakses data yang menjadi kewenangannya.
-- **Login Rate Limiting:** Login gagal sebanyak 5 kali menyebabkan jeda 60 detik pada sesi tersebut.
-- **HTTP Method Validation:** Sistem memeriksa metode HTTP yang sesuai dengan rute.
-
----
-
-## ⚠️ Batasan Aplikasi
-
-Beberapa batasan implementasi yang perlu diperhatikan:
-
-1. Pembatasan percobaan login masih disimpan di session sehingga dapat dilewati dengan membuat sesi baru. Untuk produksi, gunakan pencatatan percobaan login di database atau pembatasan pada web server.
-2. Belum tersedia fitur perubahan password.
-3. Belum tersedia fitur pengelolaan akun melalui antarmuka Admin.
-4. Font IBM Plex dimuat melalui Google Fonts. Jika tidak tersedia koneksi internet, sistem menggunakan font bawaan perangkat.
-5. File `.htaccess` pada folder `app/`, `config/`, dan `database/` hanya berlaku pada Apache dengan `AllowOverride` aktif.
-6. Untuk penggunaan di server sebenarnya, aplikasi harus menggunakan HTTPS agar cookie session dapat menggunakan atribut `Secure`.
-
----
-
-## 📄 Dokumentasi
-
-Dokumen perancangan sistem yang menjadi acuan pengembangan:
-
-- `spesifikasi_sq_class.pdf` – Spesifikasi sistem, Sequence Diagram, dan Class Diagram.
-- `database/schema.sql` – Struktur database dan data awal pengujian.
-
----
-
-## 👨‍💻 Developer
+## Pengembang
 
 **Sistem Informasi Kerja Praktik (KP)**
 
-Dikembangkan sebagai implementasi perancangan dan pengembangan sistem informasi berbasis web menggunakan PHP Native dan MySQL/MariaDB.
-
----
-
-<p align="center">
-  <b>Kerja Praktik Information System</b><br>
-  Built with PHP Native, PDO & MySQL
-</p>
+Dikembangkan sebagai proyek implementasi mata kuliah terkait analisis dan perancangan sistem informasi, dengan mengacu pada Use Case Diagram, Class Diagram, Sequence Diagram, dan spesifikasi kebutuhan perangkat lunak (SRS).
